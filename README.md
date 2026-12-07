@@ -1,47 +1,37 @@
-# BEN 10: GALVAN — Mobile XLR8
+# BEN 10: GALVAN — jogo Android combinado
 
-**Versão:** v0.0.8 — XLR8 supersônico  
-**Plataforma:** Android NativeActivity / C++20 / OpenGL ES 3.0  
-**ABI:** arm64-v8a · **NDK fixado:** 27.2.12479018
+**Versão:** v0.0.9  
+**Plataforma:** Android NativeActivity · C++20 · OpenGL ES 3.0  
+**ABI:** arm64-v8a · **NDK:** 27.2.12479018
 
-Este é o repositório novo e separado. Não substitui nem altera versões antigas.
+Este é **um único jogo combinado**. Não existem uma edição separada do XLR8 e outra edição completa.
 
-## v0.0.8 — foco em XLR8
+## O que fica no jogo
 
-- Aceleração progressiva, velocidade de cruzeiro e turbo.
-- Inércia, frenagem ao contraesterçar e direção mais estável em alta velocidade.
-- Corrida assistida na parede ao saltar próximo a uma fachada lateral.
-- **A:** Arrancada Supersônica.
-- **U:** Ciclone Kinecelerano.
-- **K:** combo de três golpes rápidos.
-- Velocímetro, efeitos residuais, HUD de turbo/obstáculo/escalada e câmera adaptativa.
+- Motor GALVAN, cidade, Ben, Omnitrix e o catálogo de 22 formas.
+- Os 21 pacotes de modelos alienígenas disponíveis, seus dados e o fluxo de transformação.
+- Parâmetros básicos de corpo/movimento e animações procedurais dos aliens.
+- **Somente XLR8 tem poderes especiais ativos nesta versão:** A (Arrancada Supersônica), U (Ciclone Kinecelerano) e K (combo de três golpes).
+- Nos outros aliens, os poderes ficam desativados por enquanto; seus modelos e transformações permanecem.
+- Chamas continua como placeholder porque o modelo original ainda não foi fornecido.
 
-O controlador é exclusivo do XLR8; as outras formas mantêm o movimento e os poderes que já tinham. Corrida sobre água, câmera lenta, eletricidade estática e garras ainda não estão implementadas. O wall-run usa AABBs e precisa de inspeção visual no aparelho.
+O projeto preserva o pacote de Ben e os assets CC0/CC BY com suas atribuições. Os rigs e animações alienígenas continuam procedurais/heurísticos e precisam de revisão artística.
 
-## Pacote de build
+## Gerar o APK
 
-Anexe à release `v0.0.8` o arquivo:
+1. Anexe à release **v0.0.9** o arquivo `BEN10_GALVAN_v009_ANDROID_BUILD.zip`.
+2. Execute **Actions → Build GALVAN Android APK**.
+3. O workflow valida o pacote, configura JDK 17 / SDK 35 / NDK 27.2.12479018, compila arm64-v8a e verifica o APK.
+4. Quando a execução terminar com sucesso, o APK e o SHA-256 serão anexados à release e guardados como artefato do Actions.
 
-`BEN10_GALVAN_v008_ANDROID_BUILD.zip`
+**Status:** código-fonte e pacote Android preparados; o APK só será considerado pronto após o workflow terminar com sucesso. Ainda não há validação física no Galaxy A51.
 
-Este é o pacote mínimo para Android: contém CMake, headers, fontes nativas e todos os assets embarcados em `android/app/src/main/assets`. O ZIP completo do projeto, com os assets-fonte e ferramentas de desenvolvimento, é disponibilizado separadamente na conversa.
-
-SHA-256 do pacote Android:
-`88b4f03aa6b0e6fc1587fb7258911137b9fd93ecfb9ff0068c8ab04ac1ce9b9c`
-
-## Gerar APK
-
-Depois que o pacote acima estiver nos assets da release, abra **Actions → Build GALVAN Android APK → Run workflow** e mantenha a tag `v0.0.8`.
-
-O workflow valida o ZIP, instala JDK/SDK/NDK/CMake, compila `arm64-v8a`, verifica assinatura e biblioteca nativa, publica o APK e o checksum na mesma release e guarda cópia como artefato do Actions.
-
-**Não existe APK pronto até o workflow terminar em sucesso e o arquivo `galvan-v0.0.8-debug-arm64.apk` aparecer nos assets da release.**
-
-## Testes do núcleo já realizados
+## Validação já executada no núcleo
 
 - C++20 Release: aprovado.
 - CTest: 1/1 agregado; 16 grupos aprovados.
-- ASan/UBSan Debug: aprovado.
-- 21 pacotes alienígenas e dependências da cidade verificados nos assets Android.
+- Debug com ASan/UBSan: CTest 1/1 aprovado.
+- 21 pacotes GVM1 dos aliens e dependências essenciais da cidade verificados.
+- Teste de regra: catálogo preserva 22 formas e apenas XLR8 possui poderes especiais.
 
-O build real NDK/Gradle e o teste em aparelho ainda precisam passar. Veja `docs/TEST_REPORT.md` no pacote Android.
+Relatórios e escopo estão em `docs/TEST_REPORT_V009.md` e `docs/POWERS_SCOPE_V009.md`.
