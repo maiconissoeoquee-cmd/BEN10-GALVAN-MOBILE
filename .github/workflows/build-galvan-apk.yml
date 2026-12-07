@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag containing the full GALVAN source ZIP"
+        description: "Release tag containing the Android build source ZIP"
         required: true
         default: "v0.0.8"
         type: string
       source_asset_name:
-        description: "Exact ZIP filename attached to that release"
+        description: "Exact Android build ZIP filename attached to the release"
         required: true
-        default: "BEN10_GALVAN_MOTOR3D_v008_XLR8_SPEED.zip"
+        default: "BEN10_GALVAN_v008_ANDROID_BUILD.zip"
         type: string
 
 permissions:
@@ -25,7 +25,7 @@ jobs:
       - name: Checkout build pipeline
         uses: actions/checkout@v4
 
-      - name: Download and validate source archive
+      - name: Download and validate Android source package
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,6 +54,7 @@ jobs:
           test -f "$PROJECT_DIR/CMakeLists.txt"
           test -f "$PROJECT_DIR/android/app/src/main/AndroidManifest.xml"
           test -d "$PROJECT_DIR/android/app/src/main/assets"
+          grep -q "ndkVersion '27.2.12479018'" "$GRADLE_FILE"
           echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
@@ -77,7 +78,7 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build APK
+      - name: Build and verify arm64 APK
         env:
           PROJECT_DIR: ${{ steps.source.outputs.project_dir }}
         shell: bash
@@ -91,7 +92,9 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" > "$RUNNER_TEMP/apk-badging.txt"
           grep -q "package:" "$RUNNER_TEMP/apk-badging.txt"
-          unzip -l "$APK" | grep -q "lib/arm64-v8a/libgalvan_mobile.so"
+          unzip -l "$APK" > "$RUNNER_TEMP/apk-files.txt"
+          grep -q "lib/arm64-v8a/libgalvan_mobile.so" "$RUNNER_TEMP/apk-files.txt"
+
           mkdir -p release-output
           cp "$APK" release-output/galvan-v0.0.8-debug-arm64.apk
           sha256sum release-output/galvan-v0.0.8-debug-arm64.apk > release-output/galvan-v0.0.8-debug-arm64.apk.sha256
