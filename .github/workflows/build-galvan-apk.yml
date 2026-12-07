@@ -44,6 +44,49 @@ jobs:
           unzip -tq "$ARCHIVE"
           unzip -q "$ARCHIVE" -d project
 
+
+          TOUCH_FILE="$(find project -type f -path '*/src/platform/android/AndroidTouchInput.cpp' -print -quit)"
+          if [[ -z "$TOUCH_FILE" ]]; then
+            echo "::error title=Touch input missing::src/platform/android/AndroidTouchInput.cpp was not found."
+            exit 1
+          fi
+
+          python3 - "$TOUCH_FILE" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          old = "AMotionEvent_findPointerIndex("
+          count = source.count(old)
+          if count != 2:
+              raise SystemExit(f"Expected exactly 2 obsolete pointer-index calls, found {count}")
+
+          helper = """#include <android/input.h>
+          #include <cstddef>
+          #include <cstdint>
+
+          static int32_t galvanFindMotionPointerIndex(const AInputEvent* event, int32_t pointerId) {
+              const size_t count = AMotionEvent_getPointerCount(event);
+              for (size_t i = 0; i < count; ++i) {
+                  if (AMotionEvent_getPointerId(event, i) == pointerId) {
+                      return static_cast<int32_t>(i);
+                  }
+              }
+              return -1;
+          }
+
+          """
+          source = helper + source.replace(old, "galvanFindMotionPointerIndex(")
+          path.write_text(source, encoding="utf-8")
+          print("Patched Android touch pointer lookup (2 calls).")
+          PY
+
+          if grep -q 'AMotionEvent_findPointerIndex' "$TOUCH_FILE"; then
+            echo "::error title=Touch input patch incomplete::Obsolete pointer lookup remains."
+            exit 1
+          fi
+
           GRADLE_FILE="$(find project -type f -path '*/android/app/build.gradle' -print -quit)"
           if [[ -z "$GRADLE_FILE" ]]; then
             echo "::error title=Invalid source ZIP::android/app/build.gradle was not found."
