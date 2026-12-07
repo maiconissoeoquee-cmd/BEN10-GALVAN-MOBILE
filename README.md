@@ -1,16 +1,14 @@
 # BEN 10: GALVAN — Mobile XLR8
 
-**Versão de trabalho:** v0.0.8 — XLR8 supersônico  
+**Versão:** v0.0.8 — XLR8 supersônico  
 **Plataforma:** Android NativeActivity / C++20 / OpenGL ES 3.0  
-**ABI de compilação:** arm64-v8a
+**ABI:** arm64-v8a · **NDK fixado:** 27.2.12479018
 
-Este repositório foi criado separado dos repositórios antigos. Ele é o ponto limpo para a iteração v0.0.8; não substitui nem altera as versões anteriores.
+Este é o repositório novo e separado. Não substitui nem altera versões antigas.
 
-## O que mudou na v0.0.8
+## v0.0.8 — foco em XLR8
 
-A nova mecânica é exclusiva do XLR8. As outras formas mantêm movimento e poderes da versão v0.0.7.
-
-- Aceleração progressiva, velocidade de cruzeiro e turbo de curta duração.
+- Aceleração progressiva, velocidade de cruzeiro e turbo.
 - Inércia, frenagem ao contraesterçar e direção mais estável em alta velocidade.
 - Corrida assistida na parede ao saltar próximo a uma fachada lateral.
 - **A:** Arrancada Supersônica.
@@ -18,23 +16,32 @@ A nova mecânica é exclusiva do XLR8. As outras formas mantêm movimento e pode
 - **K:** combo de três golpes rápidos.
 - Velocímetro, efeitos residuais, HUD de turbo/obstáculo/escalada e câmera adaptativa.
 
-A corrida sobre água, câmera lenta, eletricidade estática e combate com garras ainda não estão implementados. O wall-run usa as caixas de colisão atuais e precisa de inspeção visual em aparelho.
+O controlador é exclusivo do XLR8; as outras formas mantêm o movimento e os poderes que já tinham. Corrida sobre água, câmera lenta, eletricidade estática e garras ainda não estão implementadas. O wall-run usa AABBs e precisa de inspeção visual no aparelho.
 
-## Fonte e build Android
+## Pacote de build
 
-O pacote-fonte completo esperado na release `v0.0.8` é:
+Anexe à release `v0.0.8` o arquivo:
 
-`BEN10_GALVAN_MOTOR3D_v008_XLR8_SPEED.zip`
+`BEN10_GALVAN_v008_ANDROID_BUILD.zip`
 
-O workflow **Build GALVAN Android APK** baixa o pacote da release, valida o ZIP, localiza o projeto Gradle, instala JDK/SDK/NDK, compila `assembleDebug`, valida a assinatura e a biblioteca `arm64-v8a`. Se passar, o APK será anexado à mesma release e guardado também como artefato do Actions.
+Este é o pacote mínimo para Android: contém CMake, headers, fontes nativas e todos os assets embarcados em `android/app/src/main/assets`. O ZIP completo do projeto, com os assets-fonte e ferramentas de desenvolvimento, é disponibilizado separadamente na conversa.
 
-**Importante:** a release pode existir antes do APK. Só considere o APK pronto quando o workflow terminar com sucesso e o arquivo `galvan-v0.0.8-debug-arm64.apk` aparecer nos assets da release.
+SHA-256 do pacote Android:
+`88b4f03aa6b0e6fc1587fb7258911137b9fd93ecfb9ff0068c8ab04ac1ce9b9c`
 
-## Testes de núcleo já realizados
+## Gerar APK
+
+Depois que o pacote acima estiver nos assets da release, abra **Actions → Build GALVAN Android APK → Run workflow** e mantenha a tag `v0.0.8`.
+
+O workflow valida o ZIP, instala JDK/SDK/NDK/CMake, compila `arm64-v8a`, verifica assinatura e biblioteca nativa, publica o APK e o checksum na mesma release e guarda cópia como artefato do Actions.
+
+**Não existe APK pronto até o workflow terminar em sucesso e o arquivo `galvan-v0.0.8-debug-arm64.apk` aparecer nos assets da release.**
+
+## Testes do núcleo já realizados
 
 - C++20 Release: aprovado.
 - CTest: 1/1 agregado; 16 grupos aprovados.
 - ASan/UBSan Debug: aprovado.
-- 21 pacotes de aliens e dependências da cidade verificados nos assets Android.
+- 21 pacotes alienígenas e dependências da cidade verificados nos assets Android.
 
-O build real NDK/Gradle e o teste em aparelho ainda precisam passar. O relatório completo está no pacote-fonte em `docs/TEST_REPORT.md`.
+O build real NDK/Gradle e o teste em aparelho ainda precisam passar. Veja `docs/TEST_REPORT.md` no pacote Android.
